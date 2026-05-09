@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.sonatype.test</groupId>
+    <artifactId>agp-test-guide-2038</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>ai-module</artifactId>
+  <name>AI Module — Scenario B (non-standard repo dependencies)</name>
+
+  <dependencies>
+
+    <!--
+      SCENARIO B — Spring AI from Spring Milestone repository
+      spring-ai artifacts are NOT published to Maven Central; they are
+      only available from https://repo.spring.io/milestone (configured in
+      the parent POM's <repositories>).
+      AGP must handle the case where the recommended upgrade version
+      is not resolvable from Maven Central alone. It should not crash;
+      it should either skip this dep or use the milestone repo to verify.
+      Version controlled by ${spring-ai.version} in parent POM.
+    -->
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-openai</artifactId>
+      <version>${spring-ai.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.ai</groupId>
+      <artifactId>spring-ai-core</artifactId>
+      <version>${spring-ai.version}</version>
+    </dependency>
+
+    <!--
+      SCENARIO B — OpenTelemetry
+      OTEL Java artifacts are published to Maven Central, but recommended
+      upgrade versions from the Guide API may reference a version that
+      hasn't been mirrored or indexed yet.
+      Version controlled by ${opentelemetry.version} in parent POM.
+      Multiple otel artifacts share the same property (dedup test).
+    -->
+    <dependency>
+      <groupId>io.opentelemetry</groupId>
+      <artifactId>opentelemetry-api</artifactId>
+      <version>${opentelemetry.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.opentelemetry</groupId>
+      <artifactId>opentelemetry-sdk</artifactId>
+      <version>${opentelemetry.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>io.opentelemetry</groupId>
+      <artifactId>opentelemetry-exporter-otlp</artifactId>
+      <version>${opentelemetry.version}</version>
+    </dependency>
+
+  </dependencies>
+
+</project>

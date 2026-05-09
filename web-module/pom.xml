@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.sonatype.test</groupId>
+    <artifactId>agp-test-guide-2038</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>web-module</artifactId>
+  <name>Web Module — Scenario C (BOM-managed Spring Boot starters)</name>
+
+  <dependencies>
+
+    <!--
+      SCENARIO C — BOM-managed Spring Boot starters
+      These four starters have NO explicit version in this POM.
+      Their versions are managed by the spring-boot-dependencies BOM
+      imported in the parent's <dependencyManagement>.
+      When the parent's BOM import is via ${spring-boot.version}, the
+      full resolution chain is:
+        spring-boot-starter-web (no version here)
+          → spring-boot-dependencies BOM (parent dependencyManagement)
+          → ${spring-boot.version} property (parent properties)
+      AGP must walk this entire chain and identify spring-boot.version
+      as the single property to update, not fail trying to update
+      individual starters that have no version to change.
+    -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-data-jpa</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-security</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+
+    <!--
+      SCENARIO A (cross-module) — Jackson also used here
+      Same jackson.version property from parent. This means the property
+      appears in two modules; AGP must deduplicate and issue only one
+      Maven update command targeting the parent.
+    -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
+    </dependency>
+
+  </dependencies>
+
+</project>

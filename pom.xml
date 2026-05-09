@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.sonatype.test</groupId>
+  <artifactId>agp-test-guide-2038</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+
+  <name>AGP Test - BOM and Property-Managed Versions (GUIDE-2038)</name>
+  <description>
+    Multi-module test repo covering all 4 failure scenarios from GUIDE-2038.
+    See README.md for per-scenario documentation.
+  </description>
+
+  <modules>
+    <module>core-module</module>
+    <module>web-module</module>
+    <module>ai-module</module>
+  </modules>
+
+  <properties>
+    <maven.compiler.source>17</maven.compiler.source>
+    <maven.compiler.target>17</maven.compiler.target>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+    <!--
+      SCENARIO A: Properties defined HERE in the parent POM.
+      Child modules reference these via ${property}, so AGP must route
+      any update to this file — not to the child module's POM.
+    -->
+    <aws-sdk.version>2.20.0</aws-sdk.version>
+    <jackson.version>2.14.0</jackson.version>
+
+    <!--
+      SCENARIO B: Dependencies sourced from non-standard repositories.
+      spring-ai requires Spring Milestone repo; otel artifacts may not
+      have a recommended upgrade visible from Maven Central alone.
+    -->
+    <spring-ai.version>1.0.0-M3</spring-ai.version>
+    <opentelemetry.version>1.30.0</opentelemetry.version>
+
+    <!--
+      SCENARIO C: Spring Boot BOM version.
+      All spring-boot-starter-* dependencies in web-module have NO explicit
+      version — they are managed by the imported BOM below. AGP must identify
+      these as BOM-managed and update this single property, not each starter.
+    -->
+    <spring-boot.version>2.7.0</spring-boot.version>
+
+    <!--
+      SCENARIO D: Guava pinned to an old version where the recommended
+      upgrade path may not resolve cleanly (gap in published versions).
+      AGP must handle this gracefully without crashing.
+    -->
+    <guava.version>20.0</guava.version>
+  </properties>
+
+  <dependencyManagement>
+    <dependencies>
+      <!--
+        SCENARIO C: Spring Boot BOM import.
+        This makes spring-boot-starter-web, spring-boot-starter-data-jpa, etc.
+        version-free in child modules. AGP must walk up to find this BOM import
+        and route updates to spring-boot.version here, not to individual starters.
+      -->
+      <dependency>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-dependencies</artifactId>
+        <version>${spring-boot.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+
+      <!--
+        SCENARIO A: AWS SDK BOM import managed by aws-sdk.version.
+        Child modules declare individual SDK artifacts with no version;
+        versions flow from this BOM which is pinned to ${aws-sdk.version}.
+      -->
+      <dependency>
+        <groupId>software.amazon.awssdk</groupId>
+        <artifactId>bom</artifactId>
+        <version>${aws-sdk.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
+
+  <repositories>
+    <!--
+      SCENARIO B: Spring AI milestone builds are published here, not Maven Central.
+      Without this repo, spring-ai artifacts cannot be resolved.
+    -->
+    <repository>
+      <id>spring-milestones</id>
+      <name>Spring Milestones</name>
+      <url>https://repo.spring.io/milestone</url>
+      <snapshots>
+        <enabled>false</enabled>
+      </snapshots>
+    </repository>
+  </repositories>
+
+</project>

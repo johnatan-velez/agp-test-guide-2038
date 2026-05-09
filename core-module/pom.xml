@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <parent>
+    <groupId>com.sonatype.test</groupId>
+    <artifactId>agp-test-guide-2038</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+  </parent>
+
+  <artifactId>core-module</artifactId>
+  <name>Core Module — Scenario A (property in parent) + Scenario D (guava)</name>
+
+  <dependencies>
+
+    <!--
+      SCENARIO A — AWS SDK via parent-property + BOM
+      These artifacts have no version in this child POM.
+      The version flows from the BOM imported in the parent, which is itself
+      pinned to ${aws-sdk.version} defined in the parent POM.
+      When AGP updates AWS SDK it must:
+        1. Identify that aws-sdk.version lives in ../pom.xml
+        2. Run the Maven update command against the parent directory
+        3. Deduplicate: updating s3 + dynamodb + sts is a single property change
+    -->
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>s3</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>dynamodb</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>software.amazon.awssdk</groupId>
+      <artifactId>sts</artifactId>
+    </dependency>
+
+    <!--
+      SCENARIO A — Jackson via parent property
+      ${jackson.version} is defined in the parent POM. AGP must route the
+      update to the parent, not attempt it here. Also used by web-module,
+      so it is a cross-module dedup case: both modules share jackson.version.
+    -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-core</artifactId>
+      <version>${jackson.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>com.fasterxml.jackson.datatype</groupId>
+      <artifactId>jackson-datatype-jsr310</artifactId>
+      <version>${jackson.version}</version>
+    </dependency>
+
+    <!--
+      SCENARIO D — Guava at ancient version
+      Version 20.0 is from 2016. The upgrade path jumps through several
+      major version changes (25, 27, 29, 30, 31, 32, 33). AGP must handle
+      this gracefully: either update it or skip it, but must not crash.
+      The version is controlled by ${guava.version} from the parent POM.
+    -->
+    <dependency>
+      <groupId>com.google.guava</groupId>
+      <artifactId>guava</artifactId>
+      <version>${guava.version}</version>
+    </dependency>
+
+  </dependencies>
+
+</project>
