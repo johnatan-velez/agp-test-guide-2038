@@ -1,0 +1,17 @@
+version: "1"
+
+projects:
+  # Scenario A + D: AWS SDK (BOM+property), Jackson (property), Guava (old version)
+  core-module:
+    path: core-module
+    ecosystem: maven
+
+  # Scenario A (cross-module dedup) + C: BOM-managed Spring Boot starters
+  web-module:
+    path: web-module
+    ecosystem: maven
+
+  # Scenario B: Non-standard repo deps (spring-ai milestone, opentelemetry)
+  ai-module:
+    path: ai-module
+    ecosystem: maven
